@@ -10,8 +10,8 @@
 
 namespace {
 
-int totalVivos() { return Cachorro::vivos() + Gato::vivos() + Coelho::vivos(); }
-int totalCriados() { return Cachorro::criados() + Gato::criados() + Coelho::criados(); }
+int totalVivos() { return Cachorro::vivos + Gato::vivos + Coelho::vivos; }
+int totalCriados() { return Cachorro::criados + Gato::criados + Coelho::criados; }
 
 }  // namespace
 

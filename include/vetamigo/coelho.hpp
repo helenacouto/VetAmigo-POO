@@ -3,19 +3,13 @@
 #include <string>
 
 #include "vetamigo/animal.hpp"
+#include "vetamigo/contador.hpp"
 
-class Coelho final : public Animal {
+class Coelho final : public Animal, public ContadorDeInstancias<Coelho> {
 public:
     Coelho(std::string nomeAnimal, std::string nomeTutor);
-    ~Coelho() override;
+    ~Coelho() override = default;
 
     std::string especie() const override;
     double valorConsulta() const override;
-
-    static int vivos();
-    static int criados();
-
-private:
-    static inline int vivos_ = 0;
-    static inline int criados_ = 0;
 };
