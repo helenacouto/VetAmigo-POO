@@ -1,11 +1,15 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <string_view>
+#include <variant>
 
 #include "vetamigo/cachorro.hpp"
+#include "vetamigo/cadastro.hpp"
 #include "vetamigo/clinica.hpp"
 #include "vetamigo/coelho.hpp"
 #include "vetamigo/contrato.hpp"
+#include "vetamigo/erro.hpp"
 #include "vetamigo/gato.hpp"
 #include "vetamigo/historico.hpp"
 #include "vetamigo/vacinavel.hpp"
@@ -14,6 +18,15 @@ namespace {
 
 int totalVivos() { return Cachorro::vivos + Gato::vivos + Coelho::vivos; }
 int totalCriados() { return Cachorro::criados + Gato::criados + Coelho::criados; }
+
+void mostrarUltimoPeso(const Animal& animal) {
+    std::cout << "ultimo peso de " << animal.nome() << ": ";
+    if (const auto ultimo = animal.pesos().ultimo()) {
+        std::cout << *ultimo << " kg\n";
+    } else {
+        std::cout << "nullopt\n";
+    }
+}
 
 }  // namespace
 
@@ -84,6 +97,53 @@ int main() {
     }
     std::cout << "ao sair do escopo: Cachorro::fechou()=" << (Cachorro::fechou() ? "sim" : "nao")
               << " Gato::fechou()=" << (Gato::fechou() ? "sim" : "nao") << '\n';
+
+    std::cout << "=== 5. os erros ===\n";
+    {
+        // E3: interpretarPaciente RESPONDE com o paciente ou com o motivo
+        const std::string_view linhas[] = {"Bidu;Cachorro;Rita", "", "Mel;Cavalo;Rita", "Zeca;Gato"};
+        for (const std::string_view linha : linhas) {
+            const ResultadoCadastro resposta = interpretarPaciente(linha);
+            std::cout << "interpretar \"" << linha << "\" -> ";
+            if (const auto* paciente = std::get_if<std::unique_ptr<Animal>>(&resposta)) {
+                std::cout << "ok: " << (*paciente)->ficha() << '\n';
+            } else {
+                std::cout << "recusado: " << descrever(std::get<MotivoRecusa>(resposta)) << '\n';
+            }
+        }
+
+        // E2: ausencia e resposta, nao erro
+        Gato nina("Nina", "Ana");
+        mostrarUltimoPeso(nina);
+        nina.registrarPeso(4.2);
+        mostrarUltimoPeso(nina);
+
+        // E4: a MESMA entrada que falha, duas promessas
+        const std::string_view ruim = "Mel;Cavalo;Rita";
+        std::cout << "mesma entrada \"" << ruim << "\":\n";
+        const ResultadoCadastro resposta = interpretarPaciente(ruim);
+        std::cout << "  interpretarPaciente -> recusado: "
+                  << descrever(std::get<MotivoRecusa>(resposta)) << '\n';
+        try {
+            const auto paciente = exigirPaciente(ruim);
+            std::cout << "  exigirPaciente      -> " << paciente->ficha() << '\n';
+        } catch (const CadastroInvalido& e) {
+            std::cout << "  exigirPaciente      -> lancou: " << e.what() << '\n';
+            if (e.motivo() == MotivoRecusa::EspecieDesconhecida) {
+                std::cout << "  (quem trata consulta o motivo ao lado, sem reanalisar o texto)\n";
+            }
+        }
+
+        // Folha de indisponibilidade: a clinica cheia
+        Clinica pequena("Mini", 1);
+        pequena += std::make_unique<Gato>("Fofo", "Rita");
+        try {
+            pequena += std::make_unique<Coelho>("Pipoca", "Rita");
+        } catch (const ErroVetAmigo& e) {
+            std::cout << "cadastrar em clinica cheia -> lancou: " << e.what() << '\n';
+        }
+        std::cout << "pacientes em " << pequena.nome() << ": " << pequena.size() << '\n';
+    }
 
     std::cout << "vivos=" << totalVivos() << '\n';
     return 0;

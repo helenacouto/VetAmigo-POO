@@ -13,6 +13,7 @@ add_library(vetamigo_lib STATIC
     src/coelho.cpp
     src/clinica.cpp
     src/erro.cpp
+    src/cadastro.cpp
 )
 target_include_directories(vetamigo_lib PUBLIC include)
 
