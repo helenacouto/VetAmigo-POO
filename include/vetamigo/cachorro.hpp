@@ -1,10 +1,10 @@
 #pragma once
 
 #include <string>
-#include <vector>
 
 #include "vetamigo/animal.hpp"
 #include "vetamigo/contador.hpp"
+#include "vetamigo/historico.hpp"
 #include "vetamigo/vacinavel.hpp"
 
 // E um Animal e cumpre o contrato Vacinavel (heranca multipla)
@@ -20,7 +20,8 @@ public:
 
     bool aplicarVacina(const std::string& vacina) override;
     int totalVacinas() const override;
+    const Historico<std::string>& vacinas() const;
 
 private:
-    std::vector<std::string> vacinas_;
+    Historico<std::string> vacinas_;
 };

@@ -11,6 +11,9 @@ Animal::Animal(std::string nomeAnimal, std::string nomeTutor)
 const std::string& Animal::nome() const { return nome_; }
 const std::string& Animal::tutor() const { return tutor_; }
 
+void Animal::registrarPeso(double kg) { pesos_.registrar(kg); }
+const Historico<double>& Animal::pesos() const { return pesos_; }
+
 std::string Animal::ficha() const {
     std::ostringstream texto;
     texto << nome_ << " (" << especie() << "), tutor: " << tutor_
